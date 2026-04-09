@@ -1,0 +1,524 @@
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+.app { min-height: 100vh; background: var(--color-background-tertiary); }
+.auth-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; background: linear-gradient(135deg, #378ADD 0%, #185FA5 100%); }
+.auth-card { background: var(--color-background-primary); border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+.auth-header { text-align: center; margin-bottom: 2rem; }
+.auth-header h1 { font-size: 28px; font-weight: 600; margin: 0 0 8px 0; color: var(--color-text-primary); }
+.auth-header p { font-size: 14px; color: var(--color-text-secondary); margin: 0; }
+.form-group { margin-bottom: 1.5rem; }
+label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--color-text-primary); }
+input { width: 100%; padding: 12px; border: 1px solid var(--color-border-tertiary); border-radius: 8px; font-size: 14px; font-family: inherit; transition: all 0.2s; }
+input:focus { outline: none; border-color: #378ADD; box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.1); }
+.password-field { position: relative; }
+.toggle-password { position: absolute; right: 12px; top: 40px; cursor: pointer; font-size: 18px; user-select: none; color: var(--color-text-secondary); }
+.error-message { color: #e74c3c; font-size: 12px; margin-top: 6px; display: none; }
+.error-message.show { display: block; }
+.input.error { border-color: #e74c3c; }
+.password-requirements { background: var(--color-background-secondary); border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 12px; }
+.requirement { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.requirement.met { color: #27ae60; }
+.requirement.unmet { color: var(--color-text-secondary); }
+.req-icon { font-size: 14px; }
+.btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; margin-bottom: 1rem; }
+.btn-primary { background: #378ADD; color: white; }
+.btn-primary:hover { background: #185FA5; }
+.btn-primary:active { transform: scale(0.98); }
+.btn-secondary { background: transparent; border: 1px solid var(--color-border-secondary); color: var(--color-text-primary); }
+.btn-secondary:hover { background: var(--color-background-secondary); }
+.toggle-form { text-align: center; font-size: 14px; color: var(--color-text-secondary); }
+.toggle-form a { color: #378ADD; cursor: pointer; font-weight: 500; }
+.toggle-form a:hover { text-decoration: underline; }
+.dashboard-container { display: flex; height: 100vh; background: var(--color-background-tertiary); }
+.sidebar { width: 240px; background: var(--color-background-primary); border-right: 1px solid var(--color-border-tertiary); padding: 1.5rem 0; overflow-y: auto; }
+.sidebar-logo { padding: 0 1.5rem 2rem; border-bottom: 1px solid var(--color-border-tertiary); margin-bottom: 1.5rem; }
+.sidebar-logo h1 { font-size: 18px; font-weight: 600; margin: 0; color: #378ADD; }
+.sidebar-logo p { font-size: 12px; color: var(--color-text-secondary); margin: 4px 0 0 0; }
+.nav-item { padding: 12px 1.5rem; margin: 0; cursor: pointer; border-left: 3px solid transparent; color: var(--color-text-secondary); font-size: 14px; transition: all 0.2s; }
+.nav-item:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.nav-item.active { border-left-color: #378ADD; color: #378ADD; background: var(--color-background-secondary); }
+.main-content { flex: 1; display: flex; flex-direction: column; }
+.header { background: var(--color-background-primary); border-bottom: 1px solid var(--color-border-tertiary); padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+.header h2 { margin: 0; font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.header-right { display: flex; align-items: center; gap: 1rem; }
+.user-info { display: flex; align-items: center; gap: 12px; }
+.user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #378ADD; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: white; }
+.logout-btn { padding: 8px 16px; background: #e74c3c; color: white; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+.logout-btn:hover { background: #c0392b; }
+.content { flex: 1; overflow-y: auto; padding: 2rem; }
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+.metric-card { background: var(--color-background-primary); border: 1px solid var(--color-border-tertiary); border-radius: 12px; padding: 1.5rem; text-align: center; }
+.metric-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 8px; }
+.metric-value { font-size: 32px; font-weight: 600; color: var(--color-text-primary); margin: 0; }
+.card { background: var(--color-background-primary); border: 1px solid var(--color-border-tertiary); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; }
+.card h3 { margin: 0 0 1.5rem 0; font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+.scan-list { display: flex; flex-direction: column; gap: 12px; }
+.scan-item { background: var(--color-background-secondary); border-radius: 8px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+.scan-info h4 { margin: 0; font-size: 15px; color: var(--color-text-primary); }
+.scan-info p { margin: 4px 0 0 0; font-size: 13px; color: var(--color-text-secondary); }
+.scan-meta { text-align: right; }
+.badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+.badge-critical { background: #FCEBEB; color: #791F1F; }
+.badge-high { background: #FAEEDA; color: #633806; }
+.badge-medium { background: #FFF3CD; color: #856404; }
+.success-message { background: #D4EDDA; color: #155724; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid #C3E6CB; display: none; }
+.success-message.show { display: block; }
+</style>
+
+<div class="app">
+  <!-- LOGIN/SIGNUP PAGE -->
+  <div id="authPage" style="display: block;">
+    <div class="auth-container">
+      <div class="auth-card">
+        <!-- LOGIN FORM -->
+        <div id="loginForm">
+          <div class="auth-header">
+            <h1>Welcome Back</h1>
+            <p>Sign in to your Network Asset Discovery account</p>
+          </div>
+          
+          <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <input type="email" id="login-email" placeholder="you@example.com" required>
+              <div class="error-message" id="login-email-error"></div>
+            </div>
+
+            <div class="form-group password-field">
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" placeholder="Enter your password" required>
+              <span class="toggle-password" onclick="togglePasswordVisibility('login-password')">👁</span>
+              <div class="error-message" id="login-password-error"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Sign In</button>
+          </form>
+
+          <div class="toggle-form">
+            Don't have an account? <a onclick="switchToSignup()">Sign up</a>
+          </div>
+        </div>
+
+        <!-- SIGNUP FORM -->
+        <div id="signupForm" style="display: none;">
+          <div class="auth-header">
+            <h1>Create Account</h1>
+            <p>Join CampusCoders Network Asset Discovery</p>
+          </div>
+          
+          <form onsubmit="handleSignup(event)">
+            <div class="form-group">
+              <label for="signup-name">Full Name</label>
+              <input type="text" id="signup-name" placeholder="Your full name" required>
+              <div class="error-message" id="signup-name-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="signup-email">Email Address</label>
+              <input type="email" id="signup-email" placeholder="you@example.com" required>
+              <div class="error-message" id="signup-email-error"></div>
+            </div>
+
+            <div class="form-group password-field">
+              <label for="signup-password">Password</label>
+              <input type="password" id="signup-password" placeholder="Create a strong password" required oninput="updatePasswordRequirements()">
+              <span class="toggle-password" onclick="togglePasswordVisibility('signup-password')">👁</span>
+              <div class="error-message" id="signup-password-error"></div>
+              
+              <div class="password-requirements">
+                <div class="requirement unmet" id="req-length">
+                  <span class="req-icon">✗</span>
+                  <span>At least 6 characters</span>
+                </div>
+                <div class="requirement unmet" id="req-capital">
+                  <span class="req-icon">✗</span>
+                  <span>First letter must be capital (A-Z)</span>
+                </div>
+                <div class="requirement unmet" id="req-special">
+                  <span class="req-icon">✗</span>
+                  <span>At least one special character (!@#$%^&*)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group password-field">
+              <label for="signup-confirm">Confirm Password</label>
+              <input type="password" id="signup-confirm" placeholder="Re-enter your password" required>
+              <span class="toggle-password" onclick="togglePasswordVisibility('signup-confirm')">👁</span>
+              <div class="error-message" id="signup-confirm-error"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="signup-btn">Create Account</button>
+          </form>
+
+          <div class="toggle-form">
+            Already have an account? <a onclick="switchToLogin()">Sign in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div id="dashboardPage" style="display: none;" class="dashboard-container">
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <h1>CampusCoders</h1>
+        <p>Network Asset Discovery</p>
+      </div>
+      <div class="nav-item active" onclick="switchDashboardPage('dashboard')">Dashboard</div>
+      <div class="nav-item" onclick="switchDashboardPage('scans')">New Scan</div>
+      <div class="nav-item" onclick="switchDashboardPage('history')">Scan History</div>
+      <div class="nav-item" onclick="switchDashboardPage('reports')">Reports</div>
+      <div class="nav-item" onclick="switchDashboardPage('settings')">Settings</div>
+    </div>
+
+    <div class="main-content">
+      <div class="header">
+        <h2 id="page-title">Dashboard</h2>
+        <div class="header-right">
+          <div class="user-info">
+            <span id="user-email" style="font-size: 14px; color: var(--color-text-secondary);"></span>
+            <div class="user-avatar" id="user-initials"></div>
+          </div>
+          <button class="logout-btn" onclick="handleLogout()">Logout</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <div id="success-msg" class="success-message"></div>
+
+        <!-- Dashboard Overview -->
+        <div id="dashboard-page" style="display: block;">
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <p class="metric-label">Total Assets</p>
+              <p class="metric-value">847</p>
+            </div>
+            <div class="metric-card">
+              <p class="metric-label">Critical Issues</p>
+              <p class="metric-value" style="color: #e74c3c;">23</p>
+            </div>
+            <div class="metric-card">
+              <p class="metric-label">Scans Completed</p>
+              <p class="metric-value" style="color: #27ae60;">34</p>
+            </div>
+            <div class="metric-card">
+              <p class="metric-label">Avg. Risk Score</p>
+              <p class="metric-value" style="color: #f39c12;">7.2/10</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Recent Scans</h3>
+            <div class="scan-list">
+              <div class="scan-item">
+                <div class="scan-info">
+                  <h4>example.com</h4>
+                  <p>Domain scan completed 2 hours ago</p>
+                </div>
+                <div class="scan-meta">
+                  <div class="badge badge-critical">Critical</div>
+                  <p>127 assets found</p>
+                </div>
+              </div>
+              <div class="scan-item">
+                <div class="scan-info">
+                  <h4>10.0.0.0/16</h4>
+                  <p>IP range scan completed 5 hours ago</p>
+                </div>
+                <div class="scan-meta">
+                  <div class="badge badge-high">High</div>
+                  <p>342 assets found</p>
+                </div>
+              </div>
+              <div class="scan-item">
+                <div class="scan-info">
+                  <h4>api.example.io</h4>
+                  <p>Domain scan completed 1 day ago</p>
+                </div>
+                <div class="scan-meta">
+                  <div class="badge badge-medium">Medium</div>
+                  <p>89 assets found</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- New Scan Page -->
+        <div id="scans-page" style="display: none;">
+          <div class="card">
+            <h3>Configure Your Scan</h3>
+            <div class="form-group">
+              <label>Target (Domain or IP Range)</label>
+              <input type="text" placeholder="example.com or 192.168.1.0/24">
+            </div>
+            <div class="form-group">
+              <label>Scan Intensity</label>
+              <select style="width: 100%; padding: 12px; border: 1px solid var(--color-border-tertiary); border-radius: 8px;">
+                <option>Quick (5-10 minutes)</option>
+                <option>Standard (15-20 minutes)</option>
+                <option>Thorough (45+ minutes)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary">Start Scan</button>
+          </div>
+        </div>
+
+        <!-- Scan History Page -->
+        <div id="history-page" style="display: none;">
+          <div class="card">
+            <h3>Scan History</h3>
+            <div class="scan-list">
+              <div class="scan-item">
+                <div class="scan-info">
+                  <h4>example.com</h4>
+                  <p>Apr 9, 2026 at 2:30 PM</p>
+                </div>
+                <div class="scan-meta">
+                  <div class="badge badge-critical">Critical</div>
+                  <p>Duration: 4m 23s</p>
+                </div>
+              </div>
+              <div class="scan-item">
+                <div class="scan-info">
+                  <h4>10.0.0.0/16</h4>
+                  <p>Apr 8, 2026 at 11:15 AM</p>
+                </div>
+                <div class="scan-meta">
+                  <div class="badge badge-high">High</div>
+                  <p>Duration: 18m 42s</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="reports-page" style="display: none;">
+          <div class="card">
+            <h3>Scan Reports</h3>
+            <p style="color: var(--color-text-secondary);">Your scan reports will appear here.</p>
+          </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settings-page" style="display: none;">
+          <div class="card">
+            <h3>Account Settings</h3>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="settings-email" disabled>
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="settings-name" disabled>
+            </div>
+            <button class="btn btn-secondary" style="width: auto;">Edit Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORED_USERS = JSON.parse(localStorage.getItem('networkAssetUsers')) || [];
+const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+
+if (currentUser) {
+  showDashboard(currentUser);
+}
+
+function togglePasswordVisibility(fieldId) {
+  const field = document.getElementById(fieldId);
+  field.type = field.type === 'password' ? 'text' : 'password';
+}
+
+function switchToSignup() {
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('signupForm').style.display = 'block';
+  clearFormErrors();
+}
+
+function switchToLogin() {
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('signupForm').style.display = 'none';
+  clearFormErrors();
+}
+
+function clearFormErrors() {
+  document.querySelectorAll('.error-message').forEach(el => {
+    el.classList.remove('show');
+    el.textContent = '';
+  });
+  document.querySelectorAll('.input.error').forEach(el => {
+    el.classList.remove('error');
+  });
+}
+
+function showError(fieldId, message) {
+  const errorEl = document.getElementById(fieldId + '-error');
+  const inputEl = document.getElementById(fieldId);
+  if (errorEl) {
+    errorEl.textContent = message;
+    errorEl.classList.add('show');
+  }
+  if (inputEl) {
+    inputEl.classList.add('error');
+  }
+}
+
+function validatePassword(password) {
+  const hasLength = password.length >= 6;
+  const hasCapital = /^[A-Z]/.test(password);
+  const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+  return { hasLength, hasCapital, hasSpecial, valid: hasLength && hasCapital && hasSpecial };
+}
+
+function updatePasswordRequirements() {
+  const password = document.getElementById('signup-password').value;
+  const { hasLength, hasCapital, hasSpecial } = validatePassword(password);
+  
+  updateRequirement('req-length', hasLength);
+  updateRequirement('req-capital', hasCapital);
+  updateRequirement('req-special', hasSpecial);
+}
+
+function updateRequirement(reqId, met) {
+  const el = document.getElementById(reqId);
+  if (met) {
+    el.classList.remove('unmet');
+    el.classList.add('met');
+    el.querySelector('.req-icon').textContent = '✓';
+  } else {
+    el.classList.add('unmet');
+    el.classList.remove('met');
+    el.querySelector('.req-icon').textContent = '✗';
+  }
+}
+
+function handleLogin(event) {
+  event.preventDefault();
+  clearFormErrors();
+
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+
+  if (!email || !password) {
+    showError('login-email', 'Email and password required');
+    return;
+  }
+
+  const user = STORED_USERS.find(u => u.email === email);
+
+  if (!user) {
+    showError('login-email', 'User not found');
+    return;
+  }
+
+  if (user.password !== password) {
+    showError('login-password', 'Incorrect password');
+    return;
+  }
+
+  sessionStorage.setItem('currentUser', JSON.stringify(user));
+  showDashboard(user);
+}
+
+function handleSignup(event) {
+  event.preventDefault();
+  clearFormErrors();
+
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const confirm = document.getElementById('signup-confirm').value;
+
+  if (!name) {
+    showError('signup-name', 'Name is required');
+    return;
+  }
+
+  if (!email) {
+    showError('signup-email', 'Email is required');
+    return;
+  }
+
+  if (STORED_USERS.some(u => u.email === email)) {
+    showError('signup-email', 'Email already registered');
+    return;
+  }
+
+  const validation = validatePassword(password);
+  if (!validation.valid) {
+    let msg = 'Password must: ';
+    if (!validation.hasLength) msg += 'be 6+ characters, ';
+    if (!validation.hasCapital) msg += 'start with capital letter, ';
+    if (!validation.hasSpecial) msg += 'have special character';
+    showError('signup-password', msg);
+    return;
+  }
+
+  if (password !== confirm) {
+    showError('signup-confirm', 'Passwords do not match');
+    return;
+  }
+
+  const newUser = { name, email, password };
+  STORED_USERS.push(newUser);
+  localStorage.setItem('networkAssetUsers', JSON.stringify(STORED_USERS));
+
+  sessionStorage.setItem('currentUser', JSON.stringify(newUser));
+  showDashboard(newUser);
+}
+
+function showDashboard(user) {
+  document.getElementById('authPage').style.display = 'none';
+  document.getElementById('dashboardPage').style.display = 'flex';
+  
+  const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+  document.getElementById('user-email').textContent = user.email;
+  document.getElementById('user-initials').textContent = initials;
+  document.getElementById('settings-email').value = user.email;
+  document.getElementById('settings-name').value = user.name;
+}
+
+function switchDashboardPage(page) {
+  document.querySelectorAll('[id$="-page"]').forEach(el => el.style.display = 'none');
+  document.getElementById(page + '-page').style.display = 'block';
+  
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  const titles = {
+    'dashboard': 'Dashboard',
+    'scans': 'New Scan',
+    'history': 'Scan History',
+    'reports': 'Reports',
+    'settings': 'Settings'
+  };
+  document.getElementById('page-title').textContent = titles[page];
+}
+
+function handleLogout() {
+  sessionStorage.removeItem('currentUser');
+  document.getElementById('authPage').style.display = 'block';
+  document.getElementById('dashboardPage').style.display = 'none';
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('signupForm').style.display = 'none';
+  clearFormErrors();
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-password').value = '';
+}
+
+document.getElementById('signup-btn').addEventListener('click', function(e) {
+  const password = document.getElementById('signup-password').value;
+  const validation = validatePassword(password);
+  if (!validation.valid) {
+    e.preventDefault();
+  }
+});
+</script>
